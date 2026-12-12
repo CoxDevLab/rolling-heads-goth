@@ -143,4 +143,71 @@
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(en){ bar.classList.toggle('hide', en[0].isIntersecting); },{threshold:.25}).observe(book);
   }
+
+  // ---- Share this site (QR code + link) ----
+  var SITE_URL = 'https://howardcox6874.github.io/rolling-heads-goth/';
+  var SITE_TITLE = 'Rolling Heads Alternative Hair Salon';
+  var SITE_TEXT = 'Check out Rolling Heads Alternative Hair Salon in Rifton, NY \u2014 cuts $20, color starting at $50.';
+  var modal = $('share-modal');
+  if(modal){
+    var dialog = modal.querySelector('.share-dialog'), lastFocus = null, statusT = null;
+    var status = $('share-status');
+    function say(t){ status.textContent = t || ''; clearTimeout(statusT); if(t) statusT = setTimeout(function(){ status.textContent = ''; }, 4000); }
+    function openModal(trigger){
+      lastFocus = trigger || document.activeElement;
+      modal.hidden = false; document.body.classList.add('modal-open'); say('');
+      $('btn-copy-site').textContent = 'Copy link';
+      setTimeout(function(){ modal.querySelector('.share-close').focus(); }, 30);
+    }
+    function closeModal(){
+      if(modal.hidden) return;
+      modal.hidden = true; document.body.classList.remove('modal-open');
+      if(lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    document.querySelectorAll('[data-share-open]').forEach(function(b){ b.addEventListener('click', function(){ openModal(b); }); });
+    modal.querySelectorAll('[data-share-close]').forEach(function(b){ b.addEventListener('click', closeModal); });
+    document.addEventListener('keydown', function(e){
+      if(modal.hidden) return;
+      if(e.key === 'Escape'){ closeModal(); return; }
+      if(e.key === 'Tab'){ // keep keyboard focus inside the dialog
+        var f = dialog.querySelectorAll('button, a[href]'); var first = f[0], last = f[f.length-1];
+        if(e.shiftKey && (document.activeElement === first || document.activeElement === dialog)){ last.focus(); e.preventDefault(); }
+        else if(!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+      }
+    });
+
+    function copyText(t){
+      return new Promise(function(resolve, reject){
+        if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+          navigator.clipboard.writeText(t).then(resolve, function(){ legacy() ? resolve() : reject(); });
+        } else if(legacy()) resolve(); else reject();
+        function legacy(){
+          try{
+            var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly','');
+            ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+            var ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+          }catch(e){ return false; }
+        }
+      });
+    }
+    function manualHint(){ var u = $('share-url'); var r = document.createRange(); r.selectNodeContents(u); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+    $('btn-copy-site').addEventListener('click', function(){
+      var b = this;
+      copyText(SITE_URL).then(function(){ b.textContent = 'Copied!'; say('Link copied to your clipboard.'); setTimeout(function(){ b.textContent = 'Copy link'; }, 2000); },
+        function(){ say('Couldn\'t copy automatically \u2014 the link is selected, so copy it from there.'); manualHint(); });
+    });
+
+    $('btn-share-site').addEventListener('click', function(){
+      var data = { title: SITE_TITLE, text: SITE_TEXT, url: SITE_URL };
+      if(navigator.share){
+        navigator.share(data).then(function(){}, function(err){ if(err && err.name !== 'AbortError') fallbackShare(); });
+      } else fallbackShare();
+    });
+    function fallbackShare(){
+      // 1) copy the link; 2) if that fails, open a text message with the link
+      copyText(SITE_URL).then(function(){ say('Sharing isn\'t available here, so the link was copied \u2014 paste it anywhere.'); $('btn-copy-site').textContent = 'Copied!'; setTimeout(function(){ $('btn-copy-site').textContent = 'Copy link'; }, 2000); },
+        function(){ say('Opening a text message with the link\u2026'); window.location.href = 'sms:?&body=' + encodeURIComponent(SITE_TEXT + ' ' + SITE_URL); });
+    }
+  }
 })();
