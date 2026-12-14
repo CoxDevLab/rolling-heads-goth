@@ -145,7 +145,7 @@
   }
 
   // ---- Share this site (QR code + link) ----
-  var SITE_URL = 'https://howardcox6874.github.io/rolling-heads-goth/';
+  var SITE_URL = 'https://coxdevlab.github.io/rolling-heads-goth/';
   var SITE_TITLE = 'Rolling Heads Alternative Hair Salon';
   var SITE_TEXT = 'Check out Rolling Heads Alternative Hair Salon in Rifton, NY \u2014 cuts $20, color starting at $50.';
   var modal = $('share-modal');
