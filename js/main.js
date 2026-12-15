@@ -94,16 +94,23 @@
     if(e.key==='Home') setPos(0); if(e.key==='End') setPos(100);
   });
   var alts = {
-    1:['Before: faded brown hair (sample)','After: velvet crimson and jet black color melt (sample)'],
+    1:['Before: longer, tousled gray-brown hair and a fuller beard','After: shorter, neater gray hair and a tidier beard'],
     2:['Before: grown-out roots (sample)','After: midnight obsidian and deep amethyst color (sample)'],
     3:['Before: brassy blonde (sample)','After: moonlight silver and smoky violet color (sample)']
   };
+  var pairSize = {1:[864,1080], 2:[800,1000], 3:[800,1000]};
   document.querySelectorAll('.thumb').forEach(function(b){
     b.addEventListener('click', function(){
       var n = b.dataset.pair;
-      $('ba-before').src = 'images/pair'+n+'-before.webp'; $('ba-before').alt = alts[n][0];
-      $('ba-after').src = 'images/pair'+n+'-after.webp'; $('ba-after').alt = alts[n][1];
-      $('ba-caption').textContent = b.dataset.cap; setPos(50);
+      var q = n === '1' ? '?v=4' : '';
+      var before = $('ba-before'), after = $('ba-after');
+      before.src = 'images/pair'+n+'-before.webp'+q; before.alt = alts[n][0];
+      after.src = 'images/pair'+n+'-after.webp'+q; after.alt = alts[n][1];
+      if(pairSize[n]){ before.width = after.width = pairSize[n][0]; before.height = after.height = pairSize[n][1]; }
+      $('ba-caption').textContent = b.dataset.cap;
+      var badge = $('ba-sample');
+      if(badge) badge.hidden = !b.dataset.sample;
+      setPos(50);
       document.querySelectorAll('.thumb').forEach(function(t){t.classList.toggle('active',t===b);});
     });
   });
