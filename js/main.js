@@ -210,4 +210,59 @@
         function(){ say('Opening a text message with the link\u2026'); window.location.href = 'sms:?&body=' + encodeURIComponent(SITE_TEXT + ' ' + SITE_URL); });
     }
   }
+
+  // ---- Header glass tightens once the page has moved ----
+  var header = document.querySelector('.site-header');
+  if (header && window.requestAnimationFrame) {
+    var headerTicking = false;
+    var syncHeader = function() {
+      header.classList.toggle('is-scrolled', window.scrollY > 12);
+      headerTicking = false;
+    };
+    window.addEventListener('scroll', function() {
+      if (headerTicking) return;
+      headerTicking = true;
+      requestAnimationFrame(syncHeader);
+    }, { passive: true });
+    syncHeader();
+  }
+
+  // ---- Scroll reveals. Above-the-fold content is left alone.
+  //      The booking form is never hidden, so "Book Now" lands on it immediately.
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (!en.isIntersecting) return;
+        var node = en.target;
+        node.classList.add('is-in');
+        revealObserver.unobserve(node);
+        var clearDelay = function(ev) {
+          if (ev && ev.target !== node) return;
+          node.style.transitionDelay = '';
+          node.removeEventListener('transitionend', clearDelay);
+        };
+        node.addEventListener('transitionend', clearDelay);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+    document.addEventListener('focusin', function(e) {
+      var el = e.target && e.target.closest ? e.target.closest('.reveal') : null;
+      if (el) el.classList.add('is-in');
+    });
+
+    document.querySelectorAll('.card, .review, .share-box, .faq details, .ba, .ba-thumbs, .about-photo, .about-copy, .visit-info, .map').forEach(function(el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+      if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) return;
+      el.classList.add('reveal');
+      var parent = el.parentNode;
+      if (parent && parent.classList && (parent.classList.contains('grid-2') || parent.classList.contains('grid-3') || parent.classList.contains('faq'))) {
+        var idx = 0, kids = parent.children, i;
+        for (i = 0; i < kids.length; i++) if (kids[i] === el) idx = i;
+        if (idx) el.style.transitionDelay = Math.min(idx, 4) * 70 + 'ms';
+      }
+      revealObserver.observe(el);
+    });
+  }
 })();
